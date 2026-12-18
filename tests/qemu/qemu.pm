@@ -12,7 +12,7 @@ use Utils::Backends;
 use utils;
 use transactional qw(trup_call check_reboot_changes);
 use Utils::Architectures;
-use version_utils qw(is_sle_micro is_leap_micro is_transactional);
+use version_utils qw(is_sle is_sle_micro is_leap_micro is_transactional);
 
 # 'patterns-microos-kvm_host' is required for SUMA client use case
 sub is_qemu_preinstalled {
@@ -72,7 +72,9 @@ sub run {
         }
     }
     elsif (is_aarch64) {
-        is_qemu_preinstalled or install_qemu('qemu-arm qemu-uefi-aarch64 qemu-ipxe');
+        my $ipxe_package = is_sle('>=16.1') && is_transactional
+          ? 'ipxe-qemu' : 'qemu-ipxe';
+        is_qemu_preinstalled or install_qemu("qemu-arm qemu-uefi-aarch64 $ipxe_package");
         # create pflash volumes for UEFI as described on https://wiki.ubuntu.com/ARM64/QEMU
         assert_script_run 'dd if=/dev/zero of=flash0.img bs=1M count=64';
         assert_script_run 'dd if=/usr/share/qemu/qemu-uefi-aarch64.bin of=flash0.img conv=notrunc';

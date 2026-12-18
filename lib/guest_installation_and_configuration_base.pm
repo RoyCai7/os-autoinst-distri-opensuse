@@ -3386,7 +3386,7 @@ sub upload_guest_installation_logs {
     my $self = shift;
 
     $self->reveal_myself;
-    assert_script_run("tar czf /tmp/guest_installation_and_configuration_logs.tar.gz $_host_params{common_log_folder}", timeout => 360);
+    script_retry("tar czf /tmp/guest_installation_and_configuration_logs.tar.gz $_host_params{common_log_folder}", timeout => 360, retry => 3, delay => 10);
     upload_logs("/tmp/guest_installation_and_configuration_logs.tar.gz");
     return $self;
 }

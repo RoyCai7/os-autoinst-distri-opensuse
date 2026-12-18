@@ -70,11 +70,11 @@ sub run_test {
         #NOTE: Keep Archive deployed Guests for restore_guests func
         assert_script_run("virsh dumpxml $guest > /tmp/$guest.xml");
         upload_logs "/tmp/$guest.xml";
+        save_guest_ip($guest);
         #Used with attach-detach(hotplugging) interface to confirm all virtual network mode
         #NOTE: Required all guests keep running status
         #Ensures the SSH connection and ICMP PING responses is workable for given guest system
         validate_guest_status($guest);
-        save_guest_ip($guest);
         virt_autotest::utils::ssh_copy_id($guest);
 
         # SLES16 guest uses networkmanager to control network, no /etc/sysconfig/network/ifcfg*
